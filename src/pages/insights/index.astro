@@ -1,0 +1,62 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { publishedInsights, asset, href, dateLabel, readingTime } from '../../lib/site.js';
+---
+
+<Base
+  title="Notes — Market notes and buyer's guides | Livable Properties"
+  description="Practical notes from the Livable Properties desk on the Lagos property market, titles, due diligence and inspections — written to be useful, not promotional."
+  current="insights"
+>
+  <section class="page-hero page-hero--forest">
+    <div class="container">
+      <div class="page-hero__grid">
+        <div>
+          <p class="eyebrow">Notes from the desk</p>
+          <h1>Clear thinking<br />on Lagos <em class="h-serif-em">property</em>.</h1>
+        </div>
+        <div class="page-hero__aside">
+          <p>Market notes, buyer's guides and process pieces written by the people who handle the briefs.</p>
+          <p style="margin-top:.5rem">No hype. No listings disguised as advice.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      {publishedInsights.length > 0 ? (
+        <div class="grid-properties">
+          {publishedInsights.map((post) => (
+            <article class="insight-card reveal">
+              <a class="insight-card__media" href={href(`/insights/${post.slug}`)} tabindex="-1" aria-hidden="true">
+                <img src={asset(post.cover)} alt="" width={800} height={520} loading="lazy" decoding="async" />
+              </a>
+              <div class="insight-card__meta">
+                <span>{post.category}</span>
+                <span>{dateLabel(post.date)}</span>
+              </div>
+              <h3><a href={href(`/insights/${post.slug}`)}>{post.title}</a></h3>
+              <p>{post.excerpt}</p>
+              <span class="muted" style="font-size:.75rem">{readingTime(post.body)} min read</span>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <p class="lead">The first notes are being written. Check back shortly.</p>
+      )}
+    </div>
+  </section>
+
+  <section class="section section--flush-top">
+    <div class="container">
+      <CtaBand
+        title="A note raised a question?"
+        text="We write about the questions clients actually ask. If yours is not covered, ask us directly — we will answer plainly."
+        primaryLabel="Ask the desk"
+      />
+    </div>
+  </section>
+</Base>

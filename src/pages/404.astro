@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { href } from '../lib/site.js';
+---
+
+<Base
+  title="Page not found | Livable Properties"
+  description="That page could not be found. Browse current Lagos listings or speak to Livable Properties directly."
+  noindex
+>
+  <section class="page-hero page-hero--forest" style="min-height:70svh;display:flex;align-items:center">
+    <div class="container" style="text-align:center">
+      <p class="eyebrow" style="justify-content:center">404</p>
+      <h1 style="max-width:20ch;margin-inline:auto">This address has moved, or never existed.</h1>
+      <p class="lead" style="max-width:52ch;margin:1.25rem auto 0">
+        The page you were looking for is not here. Current listings are all one tap away.
+      </p>
+      <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;margin-top:2rem">
+        <a class="btn btn--leaf" href={href('/listings')}>Browse properties</a>
+        <a class="btn btn--on-dark" href={href('/')}><Icon name="arrow-left" size={16} /> Back home</a>
+      </div>
+    </div>
+  </section>
+</Base>

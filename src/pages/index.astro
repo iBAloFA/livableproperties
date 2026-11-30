@@ -1,0 +1,317 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ListingCard from '../components/ListingCard.astro';
+import SearchPanel from '../components/SearchPanel.astro';
+import SectionHead from '../components/SectionHead.astro';
+import CtaBand from '../components/CtaBand.astro';
+import {
+  site,
+  services,
+  featuredListings,
+  listings,
+  publishedInsights,
+  testimonials,
+  asset,
+  href,
+  dateLabel,
+  moneyShort,
+} from '../lib/site.js';
+
+const featured = (featuredListings.length ? featuredListings : listings).slice(0, 3);
+const insights = publishedInsights.slice(0, 3);
+const baseUrl = new URL(import.meta.env.BASE_URL || '/', Astro.site).href;
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'RealEstateAgent',
+      '@id': `${baseUrl}#organisation`,
+      name: site.name,
+      url: baseUrl,
+      image: new URL(asset(site.hero.image), Astro.site).href,
+      logo: new URL(asset('/icons/icon-512.png'), Astro.site).href,
+      description: site.shortDescription,
+      telephone: '+2348033665697',
+      foundingDate: String(site.founded),
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Lagos',
+        addressRegion: 'Lagos',
+        addressCountry: 'NG',
+      },
+      areaServed: 'Lagos, Nigeria',
+      sameAs: Object.values(site.socials || {}).filter(Boolean),
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${baseUrl}#website`,
+      url: baseUrl,
+      name: site.name,
+      publisher: { '@id': `${baseUrl}#organisation` },
+      inLanguage: 'en-NG',
+    },
+  ],
+};
+---
+
+<Base
+  title={site.seo.title}
+  description={site.seo.description}
+  image={site.hero.image}
+  overlay={true}
+  current="home"
+  structuredData={structuredData}
+>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__media">
+      <img
+        src={asset(site.hero.image)}
+        alt="A contemporary residence in Lagos at dusk, with warm interior lighting and mature landscaping"
+        width={1920}
+        height={1280}
+        fetchpriority="high"
+        decoding="async"
+      />
+    </div>
+    <div class="hero__scrim" aria-hidden="true"></div>
+
+    <div class="hero__inner container">
+      <div class="hero__content">
+        <p class="eyebrow hero__eyebrow">{site.hero.eyebrow}</p>
+        <h1 class="hero__title" id="hero-title">
+          {site.hero.title}<br /><em>{site.hero.titleAccent}</em>
+        </h1>
+        <p class="hero__sub">{site.hero.sub}</p>
+
+        <div class="hero__actions">
+          <a class="btn btn--leaf" href={href(site.hero.primaryCta.href)}>
+            {site.hero.primaryCta.label} <Icon name="arrow-right" size={16} />
+          </a>
+          <a class="btn btn--on-dark" href={href(site.hero.secondaryCta.href)}>
+            <Icon name="calendar" size={17} /> {site.hero.secondaryCta.label}
+          </a>
+        </div>
+
+        <div class="hero__meta">
+          {site.stats.map((stat) => (
+            <div class="hero__stat">
+              <b>{stat.value}</b>
+              <span>{stat.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+    <span class="hero__scroll" aria-hidden="true">Scroll</span>
+  </section>
+
+  <SearchPanel />
+
+  {site.announcement?.enabled && (
+    <div class="container">
+      <div class="notice">
+        <span class="notice__dot" aria-hidden="true"></span>
+        <span class="notice__text">{site.announcement.text}</span>
+        <a class="notice__link" href={href(site.announcement.link)}>
+          {site.announcement.linkLabel} <Icon name="arrow-right" size={13} />
+        </a>
+      </div>
+    </div>
+  )}
+
+  <section class="section" aria-labelledby="featured-title">
+    <div class="container">
+      <SectionHead
+        eyebrow="The portfolio"
+        title="Selected residences"
+        lead="A focused list of homes currently in mandate — each inspected, documented and represented directly by our senior partner."
+        linkLabel="View all properties"
+        linkHref="/listings"
+      />
+      <div class="grid-properties">
+        {featured.map((listing, index) => (
+          <ListingCard listing={listing} eager={index === 0} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee__track">
+      {[...services.map((s) => s.title), 'Client-first', 'Lagos-wide', 'Sales', 'Leasing', 'Valuation', 'Facility management', 'Property management'].concat(
+        [...services.map((s) => s.title), 'Client-first', 'Lagos-wide', 'Sales', 'Leasing', 'Valuation', 'Facility management', 'Property management']
+      ).map((item, i) => <span class="marquee__item">{item}</span>)}
+    </div>
+  </div>
+
+  <section class="section" aria-labelledby="about-title">
+    <div class="container">
+      <div class="split split--wide-left">
+        <div class="media-frame media-frame--wide reveal">
+          <img
+            src={asset('/uploads/about.jpg')}
+            alt="A quiet, landscaped residential entrance in Lagos"
+            width={1200}
+            height={900}
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="media-frame__tag">
+            <b>2016</b>
+            <span>Client-first<br />since inception</span>
+          </div>
+        </div>
+
+        <div class="reveal">
+          <p class="eyebrow">Why Livable</p>
+          <h2 id="about-title" style="font-size:var(--fs-h2);margin-top:.9rem">
+            A different kind of property firm.
+          </h2>
+          <p class="lead" style="margin-top:1.1rem">
+            We are an indigenous, client-focused company built around one idea: the person who
+            understands your brief should stay with you until the keys change hands.
+          </p>
+          <p class="muted" style="margin-top:1rem;font-size:.95rem">
+            Since 2016 we have represented families, professionals and corporates across sales,
+            leasing, valuation and property management in Lagos — with the discipline of a
+            professional firm and the access of a local one.
+          </p>
+
+          <div class="value-list">
+            <div class="value-row">
+              <span class="value-row__num">01</span>
+              <div>
+                <b>One senior contact</b>
+                <p>The partner you meet at the inspection is the person who handles your file.</p>
+              </div>
+            </div>
+            <div class="value-row">
+              <span class="value-row__num">02</span>
+              <div>
+                <b>Honest briefs only</b>
+                <p>We show what is actually available, with title and condition in plain view.</p>
+              </div>
+            </div>
+            <div class="value-row">
+              <span class="value-row__num">03</span>
+              <div>
+                <b>Inspection before commitment</b>
+                <p>No pressure, no same-day tactics. You see the property properly, then decide.</p>
+              </div>
+            </div>
+          </div>
+
+          <a class="text-link" href={href('/about')} style="margin-top:1.5rem">
+            Our story <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" style="background:var(--bg-deep);border-block:1px solid var(--line)" aria-labelledby="services-title">
+    <div class="container">
+      <SectionHead
+        eyebrow="What we do"
+        title="Full-service, end to end"
+        lead="Five disciplines under one roof — so a property decision never has to be split between strangers."
+        linkLabel="Explore services"
+        linkHref="/services"
+      />
+      <div class="service-list">
+        {services.map((service, i) => (
+          <a class="service-row reveal" href={href(`/services#${service.id}`)}>
+            <span class="service-row__num">0{i + 1}</span>
+            <span class="service-row__title">{service.title}</span>
+            <span class="service-row__desc">{service.short}</span>
+            <span class="service-row__icon"><Icon name="arrow-up-right" size={20} /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-label="Livable in numbers">
+    <div class="container">
+      <div class="stats-band reveal">
+        {site.stats.map((stat, i) => (
+          <div class="stats-band__item">
+            <span class="stats-band__value">{i === 0 ? <em>{stat.value}</em> : stat.value}</span>
+            <span class="stats-band__label">{stat.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight" aria-label="Our promise">
+    <div class="container">
+      <figure class="quote-block reveal">
+        <span class="quote-block__mark" aria-hidden="true">“</span>
+        <blockquote>{site.quote.text}</blockquote>
+        <figcaption>{site.quote.attribution}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  {testimonials.length > 0 && (
+    <section class="section" aria-labelledby="testimonials-title">
+      <div class="container">
+        <SectionHead eyebrow="Client voices" title="What clients say" />
+        <div class="testimonial-grid">
+          {testimonials.map((t) => (
+            <figure class="testimonial reveal">
+              <blockquote>“{t.quote}”</blockquote>
+              <figcaption>
+                <b>{t.name}</b>
+                {t.detail}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section" aria-labelledby="insights-title">
+    <div class="container">
+      <SectionHead
+        eyebrow="Notes from the desk"
+        title="Market insight, without the noise"
+        lead="Practical notes on buying, letting and managing property in Lagos."
+        linkLabel="All insights"
+        linkHref="/insights"
+      />
+      <div class="grid-properties">
+        {insights.map((post) => (
+          <article class="insight-card reveal">
+            <div class="insight-card__media">
+              <img
+                src={asset(post.cover)}
+                alt=""
+                width={800}
+                height={500}
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <div class="insight-card__meta">
+              <span>{post.category}</span>
+              <span>{dateLabel(post.date)}</span>
+            </div>
+            <h3><a href={href(`/insights/${post.slug}`)}>{post.title}</a></h3>
+            <p>{post.excerpt}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--flush-top" aria-label="Contact Livable Properties">
+    <div class="container">
+      <CtaBand />
+    </div>
+  </section>
+</Base>

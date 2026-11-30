@@ -1,0 +1,269 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import ListingCard from '../../components/ListingCard.astro';
+import { listings, areas, propertyTypes, site, href, waHref } from '../../lib/site.js';
+
+const baseUrl = new URL(import.meta.env.BASE_URL || '/', Astro.site).href;
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Livable Properties — active listings',
+  numberOfItems: listings.length,
+  itemListElement: listings.map((listing, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    url: new URL(href(`/listings/${listing.slug}`), Astro.site).href,
+    name: listing.title,
+  })),
+};
+
+const budgets = [
+  { value: '', label: 'Any budget' },
+  { value: '2000000', label: 'Up to ₦2M' },
+  { value: '5000000', label: 'Up to ₦5M' },
+  { value: '20000000', label: 'Up to ₦20M' },
+  { value: '50000000', label: 'Up to ₦50M' },
+  { value: '150000000', label: 'Up to ₦150M' },
+  { value: '300000000', label: 'Up to ₦300M' },
+  { value: '1000000000', label: 'Up to ₦1B' },
+];
+---
+
+<Base
+  title="Properties for sale and rent in Lagos — Livable Properties"
+  description="Browse inspected homes, flats and commercial property for sale and rent in Lagos. Filter by area, type and budget, then book an inspection directly."
+  image={listings[0]?.images?.[0] || site.hero.image}
+  current="listings"
+  structuredData={structuredData}
+>
+  <section class="page-hero page-hero--forest">
+    <div class="container">
+      <div class="page-hero__grid">
+        <div>
+          <p class="eyebrow">The portfolio</p>
+          <h1>Properties in Lagos,<br />presented <em class="h-serif-em">properly</em>.</h1>
+        </div>
+        <div class="page-hero__aside">
+          <p>{listings.length} active {listings.length === 1 ? 'listing' : 'listings'} across {areas.length} prime districts.</p>
+          <p style="margin-top:.5rem">Every property is inspected and briefed by our senior partner. Inspections are by appointment.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="listing-toolbar">
+    <div class="container listing-toolbar__inner">
+      <div class="filter-group" role="group" aria-label="Purpose">
+        <button class="pill" type="button" data-purpose-filter="" aria-pressed="true">All</button>
+        <button class="pill" type="button" data-purpose-filter="sale" aria-pressed="false">Buy</button>
+        <button class="pill" type="button" data-purpose-filter="rent" aria-pressed="false">Rent</button>
+      </div>
+
+      <label class="toolbar-select">
+        <span class="sr-only">Property type</span>
+        <select data-filter="type">
+          <option value="">Any type</option>
+          {propertyTypes.map((t) => <option value={t}>{t}</option>)}
+        </select>
+        <Icon name="chevron-down" size={13} />
+      </label>
+
+      <label class="toolbar-select">
+        <span class="sr-only">Location</span>
+        <select data-filter="area">
+          <option value="">All locations</option>
+          {areas.map((a) => <option value={a}>{a}</option>)}
+        </select>
+        <Icon name="chevron-down" size={13} />
+      </label>
+
+      <label class="toolbar-select">
+        <span class="sr-only">Budget</span>
+        <select data-filter="max">
+          {budgets.map((b) => <option value={b.value}>{b.label}</option>)}
+        </select>
+        <Icon name="chevron-down" size={13} />
+      </label>
+
+      <label class="toolbar-select">
+        <span class="sr-only">Sort by</span>
+        <select data-filter="sort">
+          <option value="newest">Newest first</option>
+          <option value="price-asc">Price: low to high</option>
+          <option value="price-desc">Price: high to low</option>
+        </select>
+        <Icon name="chevron-down" size={13} />
+      </label>
+
+      <span class="toolbar-spacer"></span>
+
+      <label class="toolbar-select" style="min-width:170px">
+        <Icon name="search" size={14} />
+        <span class="sr-only">Search</span>
+        <input
+          type="search"
+          data-filter="q"
+          placeholder="Search area or title"
+          style="border:0;background:transparent;font-size:.8125rem;width:100%;outline:none;min-height:32px"
+        />
+      </label>
+
+      <p class="results-count" aria-live="polite"><b id="result-count">{listings.length}</b> properties</p>
+      <button class="toolbar-reset" type="button" id="toolbar-reset" hidden>Reset</button>
+    </div>
+  </div>
+
+  <section class="container listing-grid" aria-label="Property results">
+    <div class="grid-properties" id="listing-grid">
+      {listings.map((listing, index) => (
+        <ListingCard
+          listing={listing}
+          eager={index < 3}
+          data-purpose={listing.purpose.join(' ')}
+          data-type={listing.type}
+          data-area={listing.location?.area || ''}
+          data-price={listing.price}
+          data-date={listing.date}
+          data-search={`${listing.title} ${listing.location?.area || ''} ${listing.type}`.toLowerCase()}
+        />
+      ))}
+    </div>
+
+    <div class="empty-state" id="empty-state" hidden>
+      <h3>Nothing matches that brief — yet.</h3>
+      <p>
+        Our public list is deliberately short. Tell us the area, budget and timeline and we will
+        check off-market options for you.
+      </p>
+      <div class="empty-state__actions">
+        <button class="btn btn--ghost" type="button" id="reset-filters">Reset filters</button>
+        <a
+          class="btn btn--primary"
+          href={waHref('Hello Livable Properties, I am looking for a property. Here is my brief: ')}
+          target="_blank"
+          rel="noopener"
+        >
+          <Icon name="whatsapp" size={17} /> Send your brief
+        </a>
+      </div>
+    </div>
+
+    <div class="inline-cta">
+      <p>
+        <b>Looking for something specific?</b> Off-market homes and corporate lettings are often
+        arranged before they are published.
+      </p>
+      <a
+        class="btn btn--ghost"
+        href={waHref('Hello Livable Properties, I have a specific property brief I would like help with.')}
+        target="_blank"
+        rel="noopener"
+      >
+        Speak to an advisor <Icon name="arrow-up-right" size={15} />
+      </a>
+    </div>
+  </section>
+
+  <script>
+    const grid = document.getElementById('listing-grid');
+    const items = grid ? Array.from(grid.children) : [];
+    const countEl = document.getElementById('result-count');
+    const empty = document.getElementById('empty-state');
+    const pills = Array.from(document.querySelectorAll('[data-purpose-filter]'));
+    const selects = Array.from(document.querySelectorAll('[data-filter]'));
+    const resetBtn = document.getElementById('reset-filters');
+    const toolbarReset = document.getElementById('toolbar-reset');
+    let purpose = '';
+
+    const params = new URLSearchParams(window.location.search);
+    purpose = params.get('purpose') || '';
+    selects.forEach((el) => {
+      const key = el.dataset.filter;
+      if (params.has(key)) el.value = params.get(key);
+    });
+
+    const setPills = () => {
+      pills.forEach((p) => p.setAttribute('aria-pressed', String(p.dataset.purposeFilter === purpose)));
+    };
+
+    function applyFilters(updateUrl = true) {
+      const type = document.querySelector('[data-filter="type"]')?.value || '';
+      const area = document.querySelector('[data-filter="area"]')?.value || '';
+      const max = Number(document.querySelector('[data-filter="max"]')?.value || 0);
+      const sort = document.querySelector('[data-filter="sort"]')?.value || 'newest';
+      const q = (document.querySelector('[data-filter="q"]')?.value || '').trim().toLowerCase();
+
+      let visible = 0;
+      items.forEach((item) => {
+        const purposes = (item.dataset.purpose || '').split(' ');
+        const price = Number(item.dataset.price || 0);
+        const matches =
+          (!purpose || purposes.includes(purpose)) &&
+          (!type || item.dataset.type === type) &&
+          (!area || item.dataset.area === area) &&
+          (!max || price <= max) &&
+          (!q || (item.dataset.search || '').includes(q));
+        item.hidden = !matches;
+        if (matches) visible += 1;
+      });
+
+      const sorted = [...items].sort((a, b) => {
+        if (sort === 'price-asc') return Number(a.dataset.price) - Number(b.dataset.price);
+        if (sort === 'price-desc') return Number(b.dataset.price) - Number(a.dataset.price);
+        return new Date(b.dataset.date) - new Date(a.dataset.date);
+      });
+      sorted.forEach((el) => grid.appendChild(el));
+
+      if (countEl) countEl.textContent = String(visible);
+      if (empty) empty.hidden = visible !== 0;
+      if (toolbarReset) toolbarReset.hidden = !(purpose || type || area || max || q || sort !== 'newest');
+
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        const p = url.searchParams;
+        [['purpose', purpose], ['type', type], ['area', area], ['max', max ? String(max) : ''], ['sort', sort === 'newest' ? '' : sort], ['q', q]].forEach(
+          ([k, v]) => {
+            if (v) p.set(k, v);
+            else p.delete(k);
+          }
+        );
+        history.replaceState({}, '', url);
+      }
+    }
+
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        purpose = pill.dataset.purposeFilter || '';
+        setPills();
+        applyFilters();
+      });
+    });
+
+    selects.forEach((el) => {
+      el.addEventListener('change', () => applyFilters());
+      if (el.type === 'search') {
+        let t;
+        el.addEventListener('input', () => {
+          clearTimeout(t);
+          t = setTimeout(() => applyFilters(), 160);
+        });
+      }
+    });
+
+    const resetAll = () => {
+      purpose = '';
+      selects.forEach((el) => {
+        el.value = el.dataset.filter === 'sort' ? 'newest' : '';
+      });
+      setPills();
+      applyFilters();
+    };
+
+    resetBtn?.addEventListener('click', resetAll);
+    toolbarReset?.addEventListener('click', resetAll);
+
+    setPills();
+    applyFilters(true);
+  </script>
+</Base>

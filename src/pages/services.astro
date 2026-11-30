@@ -1,0 +1,145 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { services, waHref, href, site } from '../lib/site.js';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Livable Properties services',
+  itemListElement: services.map((s, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Service',
+      name: s.title,
+      description: s.description,
+      provider: { '@type': 'RealEstateAgent', name: site.name },
+    },
+  })),
+};
+
+const process = [
+  {
+    title: 'Brief',
+    text: 'A short conversation about what you need, your budget, timeline and non-negotiables.',
+  },
+  {
+    title: 'Shortlist',
+    text: 'We filter the market — including off-market options — and send only what fits the brief.',
+  },
+  {
+    title: 'Inspect',
+    text: 'We walk the property with you, test the services and read the paperwork against the ground.',
+  },
+  {
+    title: 'Close',
+    text: 'Negotiation, documentation and handover, with one senior contact through the finish line.',
+  },
+];
+---
+
+<Base
+  title="Services — Sales, leasing, valuation and property management | Livable Properties"
+  description="Full-service real estate in Lagos: property sales, leasing and rentals, valuation and advisory, facility management and property management — handled by one senior contact."
+  current="services"
+  structuredData={structuredData}
+>
+  <section class="page-hero page-hero--forest">
+    <div class="container">
+      <div class="page-hero__grid">
+        <div>
+          <p class="eyebrow">What we do</p>
+          <h1>Five disciplines.<br />One <em class="h-serif-em">standard</em>.</h1>
+        </div>
+        <div class="page-hero__aside">
+          <p>Sales · Leasing · Valuation · Facility management · Property management</p>
+          <p style="margin-top:.5rem">One firm, one point of accountability, from first brief to final handover.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="split">
+        <div>
+          <p class="eyebrow">The full-service advantage</p>
+          <h2 style="font-size:var(--fs-h2);margin-top:.9rem">
+            Property decisions rarely sit in one box.
+          </h2>
+        </div>
+        <div>
+          <p class="lead">
+            A sale can raise a valuation question. A tenancy can become a management brief. A
+            facility issue can affect what a property is worth. Keeping those disciplines under
+            one roof means fewer hand-offs, clearer advice and one senior contact who owns the
+            outcome.
+          </p>
+          <a class="text-link" href={href('/contact')} style="margin-top:1.25rem">
+            Talk through your brief <Icon name="arrow-right" size={15} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {services.map((service, i) => (
+    <section class="service-detail" id={service.id} aria-labelledby={`${service.id}-title`}>
+      <div class="container service-detail__grid">
+        <div class="service-detail__aside">
+          <span class="service-detail__num">0{i + 1} / 05</span>
+          <span class="service-detail__icon"><Icon name={service.icon} size={26} /></span>
+          <h2 id={`${service.id}-title`}>{service.title}</h2>
+        </div>
+        <div>
+          <p class="lead" style="max-width:none">{service.description}</p>
+          <ul class="points-list">
+            {service.points.map((point) => (
+              <li><Icon name="check" size={15} /> {point}</li>
+            ))}
+          </ul>
+          <a
+            class="btn btn--ghost"
+            href={waHref(`Hello Livable Properties, I would like to discuss ${service.title.toLowerCase()}.`)}
+            target="_blank"
+            rel="noopener"
+          >
+            Discuss {service.title.split(' ')[0].toLowerCase()} <Icon name="arrow-up-right" size={15} />
+          </a>
+        </div>
+      </div>
+    </section>
+  ))}
+
+  <section class="section" style="background:var(--bg-deep);border-block:1px solid var(--line)" aria-labelledby="process-title">
+    <div class="container">
+      <div class="section-head">
+        <div class="section-head__text">
+          <p class="eyebrow">How we work</p>
+          <h2 id="process-title">A process you can follow</h2>
+        </div>
+      </div>
+      <div class="process-grid">
+        {process.map((step, i) => (
+          <div class="process-step reveal">
+            <span class="process-step__num">0{i + 1}</span>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <CtaBand
+        title="Not sure which service you need?"
+        text="Describe the situation in a sentence or two. We will tell you honestly what it needs — and whether we are the right firm for it."
+        primaryLabel="Start a conversation"
+      />
+    </div>
+  </section>
+</Base>

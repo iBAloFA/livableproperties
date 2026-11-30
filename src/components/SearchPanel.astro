@@ -1,0 +1,56 @@
+---
+import { areas, propertyTypes, href } from '../lib/site.js';
+
+const budgets = [
+  { value: '', label: 'Any budget' },
+  { value: '2000000', label: 'Up to ₦2M' },
+  { value: '5000000', label: 'Up to ₦5M' },
+  { value: '20000000', label: 'Up to ₦20M' },
+  { value: '50000000', label: 'Up to ₦50M' },
+  { value: '150000000', label: 'Up to ₦150M' },
+  { value: '300000000', label: 'Up to ₦300M' },
+  { value: '1000000000', label: 'Up to ₦1B' },
+];
+---
+
+<form class="search-panel" action={href('/listings')} method="get" data-search-form>
+  <div class="container">
+  <div class="search-panel__card">
+    <div class="search-field">
+      <label for="sp-purpose">I want to</label>
+      <select id="sp-purpose" name="purpose">
+        <option value="">Buy or rent</option>
+        <option value="sale">Buy</option>
+        <option value="rent">Rent</option>
+      </select>
+    </div>
+
+    <div class="search-field">
+      <label for="sp-type">Property type</label>
+      <select id="sp-type" name="type">
+        <option value="">Any type</option>
+        {propertyTypes.map((t) => <option value={t}>{t}</option>)}
+      </select>
+    </div>
+
+    <div class="search-field">
+      <label for="sp-area">Location</label>
+      <select id="sp-area" name="area">
+        <option value="">All of Lagos</option>
+        {areas.map((a) => <option value={a}>{a}</option>)}
+      </select>
+    </div>
+
+    <div class="search-field">
+      <label for="sp-budget">Budget</label>
+      <select id="sp-budget" name="max">
+        {budgets.map((b) => <option value={b.value}>{b.label}</option>)}
+      </select>
+    </div>
+
+    <button class="btn btn--primary search-panel__submit" type="submit">
+      Search properties
+    </button>
+  </div>
+  </div>
+</form>

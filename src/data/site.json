@@ -1,0 +1,51 @@
+{
+  "name": "Livable Properties",
+  "tagline": "Homes worth living for.",
+  "shortDescription": "A client-focused real estate firm in Lagos, Nigeria. Sales, leasing, valuation, facility management and property management — handled with one senior point of contact.",
+  "founded": 2016,
+  "phones": ["0803 366 5697", "0909 055 1026"],
+  "whatsapp": "2348033665697",
+  "email": "",
+  "address": "Magodo, Lagos, Nigeria",
+  "hours": "Mon – Sat · 8:00 – 18:00",
+  "contactPerson": {
+    "name": "Adedeji Agbomabiwon",
+    "role": "Senior Partner"
+  },
+  "socials": {
+    "x": "https://x.com/livableproperty",
+    "instagram": "https://www.instagram.com/livableproperty/",
+    "linkedin": "https://ng.linkedin.com/company/livable-properties",
+    "blog": "http://livableproperties.blogspot.com/"
+  },
+  "announcement": {
+    "enabled": true,
+    "text": "Now viewing in Ikeja GRA — five newly finished terrace duplexes.",
+    "link": "/listings/ikeja-gra-4bed-terrace-duplex",
+    "linkLabel": "Book an inspection"
+  },
+  "hero": {
+    "image": "/uploads/hero.jpg",
+    "eyebrow": "Lagos, Nigeria · Since 2016",
+    "title": "Homes worth",
+    "titleAccent": "living for.",
+    "sub": "Sales, leasing, valuation and facility management for people who expect their property decisions to be handled properly — from first inspection to final handover.",
+    "primaryCta": { "label": "Explore properties", "href": "/listings" },
+    "secondaryCta": { "label": "Book an inspection", "href": "/contact" }
+  },
+  "stats": [
+    { "value": "2016", "label": "Serving Lagos since" },
+    { "value": "05", "label": "Core service lines" },
+    { "value": "03", "label": "Prime districts in mandate" },
+    { "value": "01", "label": "Senior contact per client" }
+  ],
+  "quote": {
+    "text": "We represent the best interests of our clients in all markets, while maintaining the continuity of a single executive-level contact.",
+    "attribution": "Livable Properties — our client promise"
+  },
+  "seo": {
+    "title": "Livable Properties — Real estate in Lagos, Nigeria",
+    "description": "Homes, flats, land and commercial property in Lagos. Sales, leasing, valuation, facility management and property management with a client-first team.",
+    "ogImage": "/og.jpg"
+  }
+}

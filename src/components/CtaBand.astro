@@ -1,0 +1,41 @@
+---
+import Icon from './Icon.astro';
+import { site, href, asset, telHref, waHref } from '../lib/site.js';
+
+const {
+  title = 'Tell us what home means to you.',
+  text = 'Share the area, budget and timeline. We will come back with honest options and arrange the inspections that matter.',
+  image = '/uploads/hero.jpg',
+  primaryLabel = 'Book an inspection',
+  primaryHref = '/contact',
+  showCall = true,
+} = Astro.props;
+
+const primaryPhone = site.phones?.[0] || '';
+---
+
+<section class="cta-band reveal">
+  <div class="cta-band__bg" aria-hidden="true">
+    <img src={asset(image)} alt="" width={1600} height={900} loading="lazy" decoding="async" />
+  </div>
+
+  <div>
+    <p class="eyebrow" style="color:rgba(247,243,234,.7)">Start a conversation</p>
+    <h2>{title}</h2>
+    <p>{text}</p>
+  </div>
+
+  <div class="cta-band__actions">
+    <a class="btn btn--leaf" href={href(primaryHref)}>{primaryLabel}</a>
+    {showCall && (
+      <a class="btn btn--on-dark" href={waHref('Hello Livable Properties, I would like to speak with an advisor.')} target="_blank" rel="noopener">
+        <Icon name="whatsapp" size={18} /> WhatsApp
+      </a>
+    )}
+    {showCall && primaryPhone && (
+      <a class="btn btn--on-dark" href={telHref(primaryPhone)}>
+        <Icon name="phone" size={17} /> {primaryPhone}
+      </a>
+    )}
+  </div>
+</section>

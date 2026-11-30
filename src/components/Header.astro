@@ -1,0 +1,93 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site, href, telHref, waHref } from '../lib/site.js';
+
+const { overlay = false, current = '' } = Astro.props;
+
+const links = [
+  { label: 'Properties', path: '/listings', key: 'listings', num: '01' },
+  { label: 'Services', path: '/services', key: 'services', num: '02' },
+  { label: 'About', path: '/about', key: 'about', num: '03' },
+  { label: 'Insights', path: '/insights', key: 'insights', num: '04' },
+  { label: 'Contact', path: '/contact', key: 'contact', num: '05' },
+];
+const primaryPhone = site.phones?.[0] || '';
+---
+
+<header class="site-header" data-overlay={overlay ? 'true' : 'false'}>
+  <div class="site-header__inner">
+    <Logo href="/" />
+
+    <nav class="nav" aria-label="Primary">
+      {links.map((link) => (
+        <a
+          class="nav__link"
+          href={href(link.path)}
+          aria-current={current === link.key ? 'page' : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Switch colour theme">
+        <Icon name="moon" size={18} class="icon-moon" />
+        <Icon name="sun" size={18} class="icon-sun" />
+      </button>
+      <a class="btn btn--primary btn--sm header-cta" href={href('/contact')}>Book an inspection</a>
+      <button
+        class="icon-btn menu-btn"
+        type="button"
+        data-drawer-open
+        aria-controls="site-drawer"
+        aria-expanded="false"
+        aria-label="Open menu"
+      >
+        <Icon name="menu" size={22} />
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="site-drawer" data-open="false" aria-hidden="true">
+  <div class="drawer__backdrop" aria-hidden="true"></div>
+  <div class="drawer__panel" role="dialog" aria-modal="true" aria-label="Site menu">
+    <div class="drawer__top">
+      <Logo href="/" />
+      <button class="icon-btn" type="button" data-drawer-close aria-label="Close menu">
+        <Icon name="close" size={22} />
+      </button>
+    </div>
+
+    <nav class="drawer__links" aria-label="Mobile">
+      {links.map((link) => (
+        <a
+          class="drawer__link"
+          href={href(link.path)}
+          aria-current={current === link.key ? 'page' : undefined}
+        >
+          {link.label}
+          <span>{link.num}</span>
+        </a>
+      ))}
+    </nav>
+
+    <div class="drawer__foot">
+      <div class="drawer__contact">
+        <a href={telHref(primaryPhone)}>{primaryPhone}</a>
+        <span>{site.address}</span>
+      </div>
+      <a
+        class="btn btn--leaf btn--block"
+        href={waHref('Hello Livable Properties, I would like to speak with an advisor.')}
+        target="_blank"
+        rel="noopener"
+      >
+        <Icon name="whatsapp" size={18} /> Chat on WhatsApp
+      </a>
+      <a class="btn btn--ghost btn--block" href={href('/contact')}>Book an inspection</a>
+    </div>
+  </div>
+</div>

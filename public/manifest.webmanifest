@@ -1,0 +1,16 @@
+{
+  "name": "Livable Properties",
+  "short_name": "Livable",
+  "description": "Full-service real estate in Lagos — sales, leasing, valuation, facility and property management.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f3ea",
+  "theme_color": "#123b2b",
+  "lang": "en-NG",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

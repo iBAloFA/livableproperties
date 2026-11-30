@@ -1,0 +1,225 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/fraunces';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { site, href, asset, telHref, waHref } from '../lib/site.js';
+
+const {
+  title = site.seo.title,
+  description = site.seo.description,
+  image = site.seo.ogImage,
+  overlay = false,
+  current = '',
+  noindex = false,
+  bodyClass = '',
+  structuredData = null,
+} = Astro.props;
+
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(asset(image), Astro.site).href;
+const year = new Date().getFullYear();
+const primaryPhone = site.phones?.[0] || '';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={href('/icons/icon-192.png')} sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href={href('/icons/apple-touch-icon.png')} />
+    <link rel="manifest" href={href('/manifest.webmanifest')} />
+    <meta name="theme-color" content="#123b2b" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0d1611" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Livable" />
+    <meta name="format-detection" content="telephone=no" />
+    {noindex && <meta name="robots" content="noindex,nofollow,noarchive" />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {structuredData && (
+      <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    )}
+
+    <script is:inline>
+      (function () {
+        var root = document.documentElement;
+        var stored = null;
+        try {
+          stored = localStorage.getItem('livable-theme');
+        } catch (e) {}
+        var dark = window.matchMedia('(prefers-color-scheme: dark)');
+        root.dataset.theme = stored === 'light' || stored === 'dark' ? stored : dark.matches ? 'dark' : 'light';
+        dark.addEventListener('change', function (e) {
+          try {
+            var s = localStorage.getItem('livable-theme');
+            if (s === 'light' || s === 'dark') return;
+          } catch (err) {}
+          root.dataset.theme = e.matches ? 'dark' : 'light';
+        });
+      })();
+    </script>
+  </head>
+
+  <body class:list={[bodyClass, 'has-mobile-actions']}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header overlay={overlay} current={current} />
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <a
+      class="wa-float"
+      href={waHref('Hello Livable Properties, I would like to speak with an advisor.')}
+      target="_blank"
+      rel="noopener"
+      aria-label="Chat with Livable Properties on WhatsApp"
+    >
+      <Icon name="whatsapp" size={26} />
+    </a>
+
+    <div class="mobile-actions">
+      <a class="btn btn--ghost" href={telHref(primaryPhone)}>
+        <Icon name="phone" size={17} /> Call us
+      </a>
+      <a
+        class="btn btn--leaf"
+        href={waHref('Hello Livable Properties, I would like to speak with an advisor.')}
+        target="_blank"
+        rel="noopener"
+      >
+        <Icon name="whatsapp" size={18} /> WhatsApp
+      </a>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const year = new Date().getFullYear();
+      document.documentElement.style.setProperty('--year', String(year));
+
+      // Sticky header
+      const header = document.querySelector('.site-header');
+      if (header) {
+        const onScroll = () => {
+          header.classList.toggle('is-solid', window.scrollY > 18);
+        };
+        onScroll();
+        window.addEventListener('scroll', onScroll, { passive: true });
+      }
+
+      // Theme toggle
+      const root = document.documentElement;
+      const themeBtn = document.querySelector('[data-theme-toggle]');
+      const effective = () =>
+        root.dataset.theme ||
+        (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+          const next = effective() === 'dark' ? 'light' : 'dark';
+          root.dataset.theme = next;
+          try {
+            localStorage.setItem('livable-theme', next);
+          } catch (e) {}
+          const meta = document.querySelector('meta[name="theme-color"]:not([media])');
+          if (meta) meta.setAttribute('content', next === 'dark' ? '#0d1611' : '#123b2b');
+        });
+      }
+
+      // Mobile drawer
+      const drawer = document.getElementById('site-drawer');
+      const menuBtn = document.querySelector('[data-drawer-open]');
+      let lastFocus = null;
+
+      const openDrawer = () => {
+        if (!drawer) return;
+        lastFocus = document.activeElement;
+        drawer.dataset.open = 'true';
+        drawer.removeAttribute('aria-hidden');
+        menuBtn?.setAttribute('aria-expanded', 'true');
+        document.body.classList.add('no-scroll');
+        drawer.querySelector('[data-drawer-close]')?.focus();
+      };
+      const closeDrawer = () => {
+        if (!drawer) return;
+        drawer.dataset.open = 'false';
+        drawer.setAttribute('aria-hidden', 'true');
+        menuBtn?.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('no-scroll');
+        if (lastFocus instanceof HTMLElement) lastFocus.focus();
+      };
+      menuBtn?.addEventListener('click', openDrawer);
+      drawer?.querySelectorAll('[data-drawer-close]').forEach((el) => el.addEventListener('click', closeDrawer));
+      drawer?.addEventListener('click', (e) => {
+        if (e.target === drawer.querySelector('.drawer__backdrop')) closeDrawer();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && drawer?.dataset.open === 'true') closeDrawer();
+        if (e.key === 'Tab' && drawer?.dataset.open === 'true') {
+          const focusables = drawer.querySelectorAll('a, button');
+          if (!focusables.length) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+      drawer?.querySelectorAll('a').forEach((a) => a.addEventListener('click', closeDrawer));
+
+      // Reveal on scroll
+      const reveals = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-in');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
+        );
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add('is-in'));
+      }
+
+      // Toast helper
+      window.showToast = (message) => {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('is-visible');
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 3600);
+      };
+    </script>
+  </body>
+</html>

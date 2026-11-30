@@ -1,0 +1,214 @@
+---
+import '@fontsource-variable/inter';
+import '@fontsource-variable/fraunces';
+import '../../styles/global.css';
+import '../../styles/admin.css';
+import { href } from '../../lib/site.js';
+
+// Hidden publishing console. Not linked from the public site, excluded from the
+// sitemap, and marked noindex — the real gate is GitHub repository write access.
+const repo = 'iBAloFA/livableproperties';
+---
+
+<!doctype html>
+<html lang="en-NG">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Livable Console</title>
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#0b1410" />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={href('/icons/apple-touch-icon.png')} />
+  </head>
+  <body class="admin">
+    <noscript>
+      <div class="a-gate">
+        <div class="a-gate__card">
+          <h1>JavaScript required</h1>
+          <p>The console needs JavaScript to talk to the GitHub API. Enable it and reload.</p>
+        </div>
+      </div>
+    </noscript>
+
+    <div class="a-gate" id="gate">
+      <div class="a-gate__card">
+        <div class="a-gate__brand">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M4 31.5 24 13l20 18.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M9.5 31.5V38h29v-6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.55"></path>
+            <path d="M20 38v-7.5a4 4 0 0 1 8 0V38" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+            <path d="M33.4 5.4c-4.9.4-8.9 2.4-10.5 5.6-1.5 3-.5 6.4 2.2 8.1 2.7 1.7 6.3 1.1 8.6-1.3 2.3-2.4 2.9-6.2 1.5-9.8-.4-1-.9-1.9-1.8-2.6Z" fill="#93c95a"></path>
+          </svg>
+          <div>
+            Livable Properties
+            <span>Private console</span>
+          </div>
+        </div>
+
+        <h1>Unlock the desk.</h1>
+        <p>
+          Publish listings, notes and media straight to the live site. Access is granted by a
+          GitHub token with write access to this repository — there is no password stored on the
+          site.
+        </p>
+
+        <form id="gate-form" autocomplete="off">
+          <div>
+            <label class="a-label" for="token">Fine-grained GitHub token</label>
+            <input id="token" type="password" spellcheck="false" autocomplete="off" placeholder="github_pat_…" required />
+          </div>
+          <label class="a-check"><input id="persist" type="checkbox" /> Keep the token on this device</label>
+          <button class="a-btn" id="gate-btn" type="submit">Unlock console</button>
+          <p class="a-error" id="gate-error" hidden></p>
+        </form>
+
+        <details>
+          <summary>How to create the token</summary>
+          <ol>
+            <li>Open GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token.</li>
+            <li>Repository access: <b>Only select repositories</b> → <code>{repo}</code>.</li>
+            <li>Permissions: <b>Contents → Read and write</b>. Leave Metadata at Read-only.</li>
+            <li>Set a short expiry (30–90 days), generate, and paste the token above.</li>
+          </ol>
+        </details>
+
+        <p class="a-fine">
+          The token stays in this browser and is sent only to api.github.com. This page is static —
+          anyone who finds it can see the interface, but only a valid write token can change the
+          site. Revoke the token on GitHub at any time.
+        </p>
+      </div>
+    </div>
+
+    <div class="a-console" id="console" hidden>
+      <header class="a-topbar">
+        <div class="a-brand">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <path d="M4 31.5 24 13l20 18.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M9.5 31.5V38h29v-6.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.55"></path>
+            <path d="M20 38v-7.5a4 4 0 0 1 8 0V38" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path>
+            <path d="M33.4 5.4c-4.9.4-8.9 2.4-10.5 5.6-1.5 3-.5 6.4 2.2 8.1 2.7 1.7 6.3 1.1 8.6-1.3 2.3-2.4 2.9-6.2 1.5-9.8-.4-1-.9-1.9-1.8-2.6Z" fill="#93c95a"></path>
+          </svg>
+          Livable <em>Console</em>
+        </div>
+        <div class="a-topbar__meta">
+          <code id="repo-label">—</code><span class="a-dot"></span><code id="branch-label">—</code>
+        </div>
+        <div class="a-topbar__actions">
+          <span class="a-pill" id="net">Connecting</span>
+          <a class="a-btn" id="view-site" href="#" target="_blank" rel="noopener">View site</a>
+          <button class="a-btn" id="lock" type="button">Lock</button>
+        </div>
+      </header>
+
+      <div class="a-shell">
+        <nav class="a-side" aria-label="Console sections">
+          <button type="button" data-tab="overview" class="is-on">Overview</button>
+          <button type="button" data-tab="listings">Listings</button>
+          <button type="button" data-tab="insights">Notes</button>
+          <button type="button" data-tab="services">Services</button>
+          <button type="button" data-tab="testimonials">Testimonials</button>
+          <button type="button" data-tab="site">Site settings</button>
+          <button type="button" data-tab="media">Media</button>
+          <div class="a-side__foot">
+            Saving commits to <code>main</code>. GitHub Actions rebuilds and deploys in about a
+            minute.
+          </div>
+        </nav>
+
+        <main class="a-work">
+          <section class="a-panel" id="tab-overview">
+            <div class="a-head">
+              <div>
+                <h2>Overview</h2>
+                <p>Everything published on livable.ng is edited from here.</p>
+              </div>
+              <div class="a-head__actions">
+                <a class="a-btn" id="ov-actions-link" href="#" target="_blank" rel="noopener">Deploy runs</a>
+                <a class="a-btn" id="ov-repo-link" href="#" target="_blank" rel="noopener">Repository</a>
+              </div>
+            </div>
+
+            <div class="a-cards">
+              <div class="a-card"><span>Listings</span><b id="ov-listings">—</b><small id="ov-listings-sub">loading</small></div>
+              <div class="a-card"><span>Notes</span><b id="ov-insights">—</b><small id="ov-insights-sub">loading</small></div>
+              <div class="a-card"><span>Testimonials</span><b id="ov-testimonials">—</b><small>Shown on the homepage when present</small></div>
+              <div class="a-card"><span>Media files</span><b id="ov-uploads">—</b><small>In public/uploads</small></div>
+              <div class="a-card">
+                <span>Last deploy</span>
+                <b id="ov-deploy" style="font-size:1.15rem">—</b>
+                <small id="ov-deploy-time">checking GitHub Actions</small>
+              </div>
+            </div>
+
+            <p class="a-note">
+              <b>How publishing works.</b> Every save in this console is a commit to
+              <code>src/data/*.json</code> or <code>public/uploads</code> on the
+              <code>main</code> branch. GitHub Actions then builds the static site and publishes
+              it. Nothing here depends on a database — the repository is the source of truth, and
+              every change is versioned and reversible.
+            </p>
+
+            <p class="a-note" id="ov-warning" hidden></p>
+          </section>
+
+          <section class="a-panel" id="tab-listings" hidden></section>
+          <section class="a-panel" id="tab-insights" hidden></section>
+          <section class="a-panel" id="tab-services" hidden></section>
+          <section class="a-panel" id="tab-testimonials" hidden></section>
+
+          <section class="a-panel" id="tab-site" hidden>
+            <div class="a-head">
+              <div>
+                <h2>Site settings</h2>
+                <p>Brand copy, contact details, hero, announcement and navigation live here.</p>
+              </div>
+              <div class="a-head__actions">
+                <span class="a-state" id="site-state">Synced</span>
+                <button class="a-btn" type="button" id="site-reload">Reload</button>
+                <button class="a-btn a-btn--primary" type="button" id="site-save">Save site.json</button>
+              </div>
+            </div>
+            <div class="a-raw">
+              <textarea id="site-raw" class="a-mono" spellcheck="false" aria-label="site.json contents"></textarea>
+              <p class="a-hint">
+                This is <code>src/data/site.json</code> verbatim. Keep it valid JSON. Phone
+                numbers are displayed as written; WhatsApp uses the international digits only.
+              </p>
+            </div>
+          </section>
+
+          <section class="a-panel" id="tab-media" hidden>
+            <div class="a-head">
+              <div>
+                <h2>Media library</h2>
+                <p>Uploaded files are committed to <code>public/uploads</code> and served from /uploads.</p>
+              </div>
+              <div class="a-head__actions">
+                <span class="a-state" id="media-count">—</span>
+                <button class="a-btn" type="button" id="media-refresh">Refresh</button>
+              </div>
+            </div>
+
+            <label class="a-drop" id="drop" for="media-input">
+              <input id="media-input" type="file" multiple accept="image/*,application/pdf,video/mp4" />
+              <b>Drop files here, or click to choose</b>
+              <span>JPG, PNG, WebP, AVIF, SVG, PDF or MP4 · up to 20 MB each</span>
+            </label>
+
+            <div class="a-media" id="media-grid"></div>
+            <div class="a-empty" id="media-empty" hidden>No media yet. Upload the first file above.</div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="a-toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      import '../../scripts/admin.js';
+    </script>
+  </body>
+</html>

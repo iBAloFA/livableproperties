@@ -1,0 +1,107 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site, telHref, href } from '../../lib/site.js';
+---
+
+<Base
+  title="Terms of use | Livable Properties"
+  description="Terms governing use of the Livable Properties website, the status of property listings and the limits of the general information published here."
+  noindex
+  current=""
+>
+  <section class="page-hero">
+    <div class="container">
+      <div class="page-hero__grid">
+        <div>
+          <p class="eyebrow">Legal</p>
+          <h1>Terms of use</h1>
+        </div>
+        <div class="page-hero__aside">
+          <p>Effective 30 November 2026</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="container">
+      <div class="page-prose">
+        <p>
+          These terms govern your use of this website, operated by {site.name}. By using the
+          site you accept them. If you do not accept them, please do not use the site.
+        </p>
+
+        <h2>Property listings</h2>
+        <p>
+          Listings are published in good faith and believed accurate at the time of publication.
+          Availability, prices, rents, measurements and specifications can change without notice.
+          A listing is an invitation to enquire — it is not an offer capable of acceptance, and no
+          sale, lease or management relationship exists until a written agreement is signed by the
+          parties.
+        </p>
+        <p>
+          Prices are quoted in Nigerian Naira unless stated otherwise. Service charges, legal
+          fees, agency fees, consent and registration costs are additional unless expressly said
+          to be included. You should verify title, measurements and permissions through your own
+          professionals before committing funds.
+        </p>
+
+        <h2>General information, not professional advice</h2>
+        <p>
+          Articles, market notes and guides on this site are general information. They are not
+          legal, valuation, tax or investment advice and should not be relied on as such. Engage
+          qualified professionals for your specific circumstances.
+        </p>
+
+        <h2>Inspections</h2>
+        <p>
+          Inspections are by appointment and subject to the property owner's availability and
+          access. We may ask for identification before an inspection. You attend a property at
+          your own risk and should follow any safety instructions given on site.
+        </p>
+
+        <h2>Acceptable use</h2>
+        <p>
+          You may browse and share this site for lawful, personal purposes. You must not attempt
+          unauthorised access to any part of the site or its systems, interfere with its operation,
+          scrape it at volume, or use it to mislead or harm others.
+        </p>
+
+        <h2>Intellectual property</h2>
+        <p>
+          The Livable Properties name, logo, written content and photography are owned by us or
+          used with permission and may not be reproduced for commercial use without our written
+          consent. The site's source code is published under the MIT licence; that licence covers
+          the code only and does not grant rights to the brand, text or images. See the
+          <a href="https://github.com/iBAloFA/livableproperties/blob/main/LICENSE" target="_blank" rel="noopener">licence</a>.
+        </p>
+
+        <h2>Third-party links and services</h2>
+        <p>
+          The site links to third-party services such as WhatsApp, Google Maps and social media.
+          We do not control those services and are not responsible for their content or
+          practices.
+        </p>
+
+        <h2>Liability</h2>
+        <p>
+          To the fullest extent permitted by law, we are not liable for indirect or consequential
+          loss arising from use of this site or reliance on its general content. Nothing in these
+          terms limits liability that cannot lawfully be limited, including for fraud.
+        </p>
+
+        <h2>Governing law</h2>
+        <p>
+          These terms are governed by the laws of the Federal Republic of Nigeria, and the courts
+          of Lagos State have jurisdiction over any dispute.
+        </p>
+
+        <h2>Contact</h2>
+        <p>
+          Questions about these terms? Call <a href={telHref(site.phones[0])}>{site.phones[0]}</a>
+          or use the <a href={href('/contact')}>contact page</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

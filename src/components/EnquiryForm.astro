@@ -1,0 +1,111 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../lib/site.js';
+
+const { subject = 'General enquiry', showDate = false, compact = false, submitLabel = 'Send on WhatsApp' } = Astro.props;
+const uid = Math.random().toString(36).slice(2, 8);
+---
+
+<form
+  class="js-enquiry"
+  data-subject={subject}
+  data-show-date={showDate ? 'true' : 'false'}
+  data-wa={site.whatsapp}
+  novalidate
+>
+  <div class="form-grid">
+    <div class="field" data-field="name">
+      <label for={`enq-name-${uid}`}>Full name</label>
+      <input id={`enq-name-${uid}`} name="name" type="text" autocomplete="name" placeholder="Your name" required />
+      <span class="field__error">Please enter your name.</span>
+    </div>
+
+    <div class="field" data-field="phone">
+      <label for={`enq-phone-${uid}`}>Phone</label>
+      <input
+        id={`enq-phone-${uid}`}
+        name="phone"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        placeholder="0803 000 0000"
+        required
+      />
+      <span class="field__error">Enter a phone number with at least 10 digits.</span>
+    </div>
+
+    {showDate && (
+      <div class="field span-2" data-field="date">
+        <label for={`enq-date-${uid}`}>Preferred inspection date <span class="muted">(optional)</span></label>
+        <input id={`enq-date-${uid}`} name="date" type="date" />
+      </div>
+    )}
+
+    <div class="field span-2">
+      <label for={`enq-msg-${uid}`}>{compact ? 'Message' : 'What are you looking for?'}</label>
+      <textarea
+        id={`enq-msg-${uid}`}
+        name="message"
+        rows={compact ? 2 : 4}
+        placeholder="Area, budget, timeline, or any questions."
+      ></textarea>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-top:.9rem">
+    <button class="btn btn--primary" type="submit">
+      <Icon name="whatsapp" size={18} /> {submitLabel}
+    </button>
+    {!compact && <p class="form-note" style="margin:0">Opens WhatsApp with your message. Nothing is sent until you tap send.</p>}
+  </div>
+</form>
+
+<script>
+  const forms = document.querySelectorAll('.js-enquiry');
+  forms.forEach((form) => {
+    const dateInput = form.querySelector('input[type="date"]');
+    if (dateInput) {
+      dateInput.min = new Date().toISOString().split('T')[0];
+    }
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const nameField = form.querySelector('[data-field="name"]');
+      const phoneField = form.querySelector('[data-field="phone"]');
+      const name = nameField?.querySelector('input')?.value.trim() || '';
+      const phoneRaw = phoneField?.querySelector('input')?.value.trim() || '';
+      const phoneDigits = phoneRaw.replace(/\D/g, '');
+      const message = form.querySelector('textarea')?.value.trim() || '';
+      const date = dateInput?.value || '';
+      let valid = true;
+
+      nameField?.classList.toggle('field--error', name.length < 2);
+      phoneField?.classList.toggle('field--error', phoneDigits.length < 10);
+      if (name.length < 2 || phoneDigits.length < 10) valid = false;
+      if (!valid) {
+        form.querySelector('.field--error input')?.focus();
+        return;
+      }
+
+      const subject = form.dataset.subject || 'Enquiry';
+      const lines = [
+        `Hello Livable Properties, my name is ${name}.`,
+        `Re: ${subject}`,
+        message ? `Details: ${message}` : '',
+        `Phone: ${phoneRaw}`,
+        date ? `Preferred inspection date: ${date}` : '',
+        'Please share availability and next steps. Thank you.',
+      ].filter(Boolean);
+
+      const number = form.dataset.wa || '2348033665697';
+      const wa = `https://wa.me/${number.replace(/\D/g, '')}?text=${encodeURIComponent(lines.join('\n'))}`;
+      window.open(wa, '_blank', 'noopener');
+      window.showToast?.('Opening WhatsApp with your message…');
+    });
+
+    form.querySelectorAll('input').forEach((input) => {
+      input.addEventListener('input', () => {
+        input.closest('.field')?.classList.remove('field--error');
+      });
+    });
+  });
+</script>

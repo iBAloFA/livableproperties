@@ -1,0 +1,42 @@
+[
+  {
+    "id": "sales",
+    "title": "Sales & Acquisition",
+    "short": "Residential and commercial property, sourced and negotiated on your terms.",
+    "description": "We help buyers and sellers move with confidence: sourcing off-market opportunities, verifying title and physical condition, and negotiating price and terms with your interests first. Every brief is handled by a senior partner from first viewing to handover.",
+    "icon": "key",
+    "points": ["Off-market sourcing", "Title verification", "Price negotiation", "Handover support"]
+  },
+  {
+    "id": "leasing",
+    "title": "Leasing & Rentals",
+    "short": "The right tenant, the right rent, the paperwork done properly.",
+    "description": "For landlords we market, screen and place tenants, then document the tenancy cleanly. For occupiers we shortlist honestly, arrange inspections and negotiate rent and terms so you can move in without surprises.",
+    "icon": "building",
+    "points": ["Tenant sourcing and screening", "Rent negotiation", "Tenancy documentation", "Move-in coordination"]
+  },
+  {
+    "id": "valuation",
+    "title": "Valuation & Advisory",
+    "short": "Market-led valuations and advice for owners, families and corporates.",
+    "description": "Whether you are financing, selling, settling an estate or testing a development idea, we provide clear, market-based valuations and practical advice grounded in what is actually happening in Lagos neighbourhoods.",
+    "icon": "chart",
+    "points": ["Market valuations", "Rent reviews", "Acquisition advisory", "Portfolio guidance"]
+  },
+  {
+    "id": "facility",
+    "title": "Facility Management",
+    "short": "Planned maintenance and on-site care that protects the asset.",
+    "description": "We coordinate the people and systems that keep a property working — planned maintenance, vendors, security and common areas — with clear reporting to owners and a single point of accountability.",
+    "icon": "wrench",
+    "points": ["Planned maintenance", "Vendor coordination", "Common-area care", "Owner reporting"]
+  },
+  {
+    "id": "management",
+    "title": "Property Management",
+    "short": "End-to-end management, from rent collection to inspections.",
+    "description": "A full management service for owners who want the income without the day-to-day. We handle rent collection, inspections, repairs, tenant communication and periodic reporting, with transparent records throughout.",
+    "icon": "shield",
+    "points": ["Rent collection", "Routine inspections", "Repairs and upkeep", "Transparent reporting"]
+  }
+]

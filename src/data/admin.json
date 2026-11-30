@@ -1,0 +1,15 @@
+{
+  "repo": "iBAloFA/livableproperties",
+  "branch": "main",
+  "siteOrigin": "https://ibalofa.github.io/livableproperties",
+  "uploadsDir": "public/uploads",
+  "mediaBase": "/uploads",
+  "files": {
+    "site": "src/data/site.json",
+    "listings": "src/data/listings.json",
+    "services": "src/data/services.json",
+    "testimonials": "src/data/testimonials.json",
+    "insights": "src/data/insights.json"
+  },
+  "maxUploadMB": 20
+}

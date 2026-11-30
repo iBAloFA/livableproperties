@@ -1,0 +1,77 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { site, services, href, telHref, waHref } from '../lib/site.js';
+
+const year = new Date().getFullYear();
+const primaryPhone = site.phones?.[0] || '';
+const socials = [
+  { key: 'x', label: 'X (Twitter)', url: site.socials?.x },
+  { key: 'instagram', label: 'Instagram', url: site.socials?.instagram },
+  { key: 'linkedin', label: 'LinkedIn', url: site.socials?.linkedin },
+].filter((s) => s.url);
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <Logo href="/" />
+        <p class="site-footer__blurb">{site.shortDescription}</p>
+        <div class="site-footer__social">
+          {socials.map((s) => (
+            <a href={s.url} target="_blank" rel="noopener" aria-label={s.label}>
+              <Icon name={s.key} size={17} />
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="site-footer__col">
+        <h3>Explore</h3>
+        <ul>
+          <li><a href={href('/listings')}>Properties</a></li>
+          <li><a href={href('/services')}>Services</a></li>
+          <li><a href={href('/about')}>About us</a></li>
+          <li><a href={href('/insights')}>Insights</a></li>
+          <li><a href={href('/contact')}>Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="site-footer__col">
+        <h3>Services</h3>
+        <ul>
+          {services.map((s) => (
+            <li><a href={href(`/services#${s.id}`)}>{s.title}</a></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="site-footer__col site-footer__contact">
+        <h3>Visit &amp; call</h3>
+        <ul>
+          <li>{site.address}</li>
+          <li>{site.hours}</li>
+          <li><a href={telHref(primaryPhone)}>{primaryPhone}</a></li>
+          {site.email && <li><a href={`mailto:${site.email}`}>{site.email}</a></li>}
+          <li>
+            <a href={waHref('Hello Livable Properties, I would like to speak with an advisor.')} target="_blank" rel="noopener">
+              WhatsApp us
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p>© {year} {site.name}. All rights reserved.</p>
+      <nav aria-label="Legal">
+        <a href={href('/legal/privacy')}>Privacy</a>
+        <a href={href('/legal/terms')}>Terms</a>
+        <a href="https://github.com/iBAloFA/livableproperties/blob/main/LICENSE" target="_blank" rel="noopener">
+          MIT licence
+        </a>
+      </nav>
+    </div>
+  </div>
+</footer>
