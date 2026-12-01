@@ -90,6 +90,11 @@ the same file elsewhere, the console tells you to reload rather than overwrite s
 - Anyone who discovers `/admin` can see the interface but cannot write without a valid token.
   The page is `noindex` and blocked in `robots.txt`, but that is obscurity, not security —
   repository permission is the security boundary.
+- The console page ships a Content-Security-Policy that allows network calls only to this
+  origin and `api.github.com`, so an injected script cannot exfiltrate the token.
+- To publish without the console at all, run the deploy workflow manually
+  (**Actions → Deploy to GitHub Pages → Run workflow**) with **strip_admin** ticked; the
+  published artifact then omits `/admin`. Normal pushes keep it available.
 - For a second layer, put Cloudflare Access (or similar) in front of the domain, or move the
   console to a private deployment.
 - Use a dedicated token per editor, with a short expiry, and revoke it when someone leaves.

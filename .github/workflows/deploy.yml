@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      strip_admin:
+        description: Remove the private console from the published build
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,6 +35,10 @@ jobs:
 
       - name: Build site
         run: npm run build
+
+      - name: Remove private console from published build
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.strip_admin }}
+        run: rm -rf dist/admin
 
       - uses: actions/configure-pages@v5
 
