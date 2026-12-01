@@ -4,8 +4,8 @@ The website and private publishing console for **Livable Properties**, a full-se
 estate firm in Lagos, Nigeria — property sales, leasing, valuation, facility management and
 property management.
 
-- Live (project site): https://ibalofa.github.io/livableproperties/
-- Target domain: **livable.ng** (HTTPS custom domain — see below)
+- Live: **https://livable.properties** (legacy project URL redirects)
+- Brand domain target: **livable.ng** (see the domain section below)
 - Brand references: [@livableproperty on X](https://x.com/livableproperty), Instagram,
   LinkedIn and the firm's existing web presence.
 
@@ -38,7 +38,7 @@ is **no**, and the build reflects that:
 
 ```bash
 npm install
-npm run dev       # http://localhost:4321/livableproperties
+npm run dev       # http://localhost:4321/
 npm run build     # static output in dist/
 npm run preview
 ```
@@ -108,14 +108,15 @@ GitHub Pages.
 2. In the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
    This must be done manually — the workflow cannot enable Pages for this account.
 3. Run the workflow (push or **Actions → Deploy to GitHub Pages → Run workflow**).
-4. Project URL: `https://ibalofa.github.io/livableproperties/`.
+4. Site URL: `https://livable.properties/`.
 
-## Switching to livable.ng
+## Switching the primary domain to livable.ng
 
-When the DNS for `livable.ng` is ready:
+The site ships on `livable.properties`. To make the shorter `livable.ng` primary instead
+(and 301 the `.properties` domain to it at the DNS host):
 
 1. Add `public/CNAME` containing `livable.ng`.
-2. In `astro.config.mjs`, set `site: 'https://livable.ng'` and `base: '/'`.
+2. In `astro.config.mjs`, set `site: 'https://livable.ng'` (base stays `/`).
 3. In `src/data/admin.json`, set `siteOrigin` to `https://livable.ng`.
 4. Update the `Sitemap:` line in `public/robots.txt`.
 5. In GitHub: **Settings → Pages → Custom domain**, enter `livable.ng`, save, enable
