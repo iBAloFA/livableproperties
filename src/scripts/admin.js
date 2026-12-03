@@ -1,5 +1,17 @@
 import cfg from '../data/admin.json';
 
+if (window.top !== window.self) {
+  // GitHub Pages cannot send frame-ancestors / X-Frame-Options, so refuse to
+  // initialise inside a frame; a clickjacked console would expose the token field.
+  document.body.textContent = '';
+  const note = document.createElement('p');
+  note.textContent = 'This console cannot be embedded in another page.';
+  note.style.padding = '48px';
+  note.style.fontFamily = 'system-ui, sans-serif';
+  document.body.appendChild(note);
+  throw new Error('Framed console blocked');
+}
+
 const LS_TOKEN = 'livable.console.token';
 const SS_TOKEN = 'livable.console.session';
 const LS_PERSIST = 'livable.console.persist';
