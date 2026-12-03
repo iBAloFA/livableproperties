@@ -560,6 +560,7 @@ function renderMedia() {
         <div class="a-media__body">
           <span class="a-media__name" title="${esc(file.name)}">${esc(file.name)}</span>
           <span class="a-media__meta">${formatBytes(file.size)}
+            <button class="a-btn a-btn--tiny" type="button" data-download="${esc(file.name)}">Download</button>
             <button class="a-btn a-btn--tiny" type="button" data-copy="${esc(`${cfg.mediaBase}/${file.name}`)}">Copy path</button>
             <button class="a-btn a-btn--danger a-btn--tiny" type="button" data-media-delete="${esc(file.name)}">×</button>
           </span>
@@ -577,6 +578,32 @@ async function loadMedia() {
   } catch (error) {
     handleError(error, true);
     $('#media-count').textContent = 'Could not load';
+  }
+}
+
+async function downloadMedia(name, button) {
+  const label = button.textContent;
+  button.disabled = true;
+  button.textContent = '…';
+  try {
+    const res = await fetch(`${API}${contentPath(`${cfg.uploadsDir}/${name}`)}?ref=${encodeURIComponent(cfg.branch)}`, {
+      headers: headers({ Accept: 'application/vnd.github.raw' }),
+    });
+    if (!res.ok) throw new Error(`GitHub returned ${res.status}`);
+    const url = URL.createObjectURL(await res.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast(`Downloaded ${name}`);
+  } catch (error) {
+    handleError(error);
+  } finally {
+    button.disabled = false;
+    button.textContent = label;
   }
 }
 
@@ -804,6 +831,12 @@ function wire() {
   drop.addEventListener('drop', (event) => uploadFiles(event.dataTransfer?.files || []));
 
   document.addEventListener('click', async (event) => {
+    const download = event.target.closest('[data-download]');
+    if (download) {
+      await downloadMedia(download.dataset.download, download);
+      return;
+    }
+
     const copy = event.target.closest('[data-copy]');
     if (copy) {
       try {

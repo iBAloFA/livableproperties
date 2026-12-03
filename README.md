@@ -77,7 +77,7 @@ real gate is GitHub repository write access.
 | Services      | `src/data/services.json`   | Service copy, icon and bullet points              |
 | Testimonials  | `src/data/testimonials.json` | Client quotes (section hides itself while empty) |
 | Site settings | `src/data/site.json`       | Brand copy, phones, hero, announcement (raw JSON) |
-| Media         | `public/uploads/`          | Upload, copy path, delete images/PDF/MP4 (≤20 MB) |
+| Media         | `public/uploads/`          | Upload, download, copy path, delete images/PDF/MP4 (≤20 MB) |
 
 Every save is a commit to `main`. GitHub Actions builds and deploys in about a minute; the
 Overview tab links to the latest run. Saves use the file's latest `sha`, so if someone edits
