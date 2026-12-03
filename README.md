@@ -4,8 +4,8 @@ The website and private publishing console for **Livable Properties**, a full-se
 estate firm in Lagos, Nigeria — property sales, leasing, valuation, facility management and
 property management.
 
-- Live (project site): https://ibalofa.github.io/livableproperties/
-- Target domain: **livable.ng** (HTTPS custom domain — see below)
+- Live: **https://livableproperties.org** (legacy project URL redirects)
+- Short brand domain: **livable.ng** — forwards to the canonical host (see [Domains and DNS](#domains-and-dns))
 - Brand references: [@livableproperty on X](https://x.com/livableproperty), Instagram,
   LinkedIn and the firm's existing web presence.
 
@@ -38,7 +38,7 @@ is **no**, and the build reflects that:
 
 ```bash
 npm install
-npm run dev       # http://localhost:4321/livableproperties
+npm run dev       # http://localhost:4321/
 npm run build     # static output in dist/
 npm run preview
 ```
@@ -90,8 +90,13 @@ the same file elsewhere, the console tells you to reload rather than overwrite s
 - Anyone who discovers `/admin` can see the interface but cannot write without a valid token.
   The page is `noindex` and blocked in `robots.txt`, but that is obscurity, not security —
   repository permission is the security boundary.
-- The console page ships a Content-Security-Policy that allows network calls only to this
-  origin and `api.github.com`, so an injected script cannot exfiltrate the token.
+- The console page ships a Content-Security-Policy that allows scripts only from this
+  origin, network calls only to this origin and `api.github.com`, and images from
+  `raw.githubusercontent.com` (media thumbnails). Inline scripts and event handlers are
+  blocked, so an injected handler cannot exfiltrate the token.
+- The console refuses to initialise inside an iframe. GitHub Pages cannot send
+  `frame-ancestors` or `X-Frame-Options`, so for a hard guarantee put Cloudflare Access
+  in front of `/admin` (or any proxy that can inject headers).
 - To publish without the console at all, run the deploy workflow manually
   (**Actions → Deploy to GitHub Pages → Run workflow**) with **strip_admin** ticked; the
   published artifact then omits `/admin`. Normal pushes keep it available.
@@ -108,21 +113,49 @@ GitHub Pages.
 2. In the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
    This must be done manually — the workflow cannot enable Pages for this account.
 3. Run the workflow (push or **Actions → Deploy to GitHub Pages → Run workflow**).
-4. Project URL: `https://ibalofa.github.io/livableproperties/`.
+4. Site URL: `https://livableproperties.org/`.
 
-## Switching to livable.ng
+## Domains and DNS
 
-When the DNS for `livable.ng` is ready:
+Two names are registered at WhoGoHost: `livableproperties.org` (canonical) and
+`livable.ng` (short local name). The build in this branch already targets the canonical
+origin — `public/CNAME`, `astro.config.mjs`, `src/data/admin.json`, `public/robots.txt`
+and `package.json` all say `livableproperties.org`.
 
-1. Add `public/CNAME` containing `livable.ng`.
-2. In `astro.config.mjs`, set `site: 'https://livable.ng'` and `base: '/'`.
-3. In `src/data/admin.json`, set `siteOrigin` to `https://livable.ng`.
-4. Update the `Sitemap:` line in `public/robots.txt`.
-5. In GitHub: **Settings → Pages → Custom domain**, enter `livable.ng`, save, enable
-   **Enforce HTTPS** after the certificate is issued.
-6. At the DNS provider, point the apex domain to GitHub Pages (`185.199.108.153`,
-   `185.199.109.153`, `185.199.110.153`, `185.199.111.153`) and `www` to
-   `ibalofa.github.io` via CNAME.
+### 1. Canonical host — livableproperties.org
+
+At WhoGoHost DNS for `livableproperties.org`:
+
+| Type  | Name | Value |
+| ----- | ---- | ----- |
+| A     | @    | 185.199.108.153 · 185.199.109.153 · 185.199.110.153 · 185.199.111.153 |
+| AAAA  | @    | 2606:50c0:8000::153 · 2606:50c0:8001::153 · 2606:50c0:8002::153 · 2606:50c0:8003::153 |
+| CNAME | www  | `ibalofa.github.io` |
+
+Then in GitHub: **Settings → Pages → Custom domain** → `livableproperties.org` → Save.
+Tick **Enforce HTTPS** once the certificate is issued. The committed `public/CNAME` keeps
+the setting in place on every deploy.
+
+### 2. Short name — livable.ng (301 forward)
+
+WhoGoHost supports domain forwarding from the panel: open the domain's management page,
+choose **Domain Forwarding / Redirect**, and forward `livable.ng` and `www.livable.ng`
+to `https://livableproperties.org` with **301 (permanent)**. Do not add A records for
+`.ng` if forwarding is on. No code change is needed for `.ng` — the forward happens at
+the edge, before the request reaches GitHub Pages.
+
+### 3. Console tokens after the move
+
+Browser storage is scoped per origin, so a token saved under the old URL does not carry
+over. Editors click **Lock** on the old origin before the cutover, then paste the token
+once on `livableproperties.org`. Nothing server-side changes — the token still talks only
+to `api.github.com`.
+
+### 4. Merge gate
+
+Do **not** merge this branch into `main` until both steps above are done and
+`nslookup livableproperties.org` resolves. Merging early swaps the build to the domain
+root while DNS still points nowhere, which takes the site down.
 
 ## Structure
 
