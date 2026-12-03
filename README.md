@@ -90,8 +90,13 @@ the same file elsewhere, the console tells you to reload rather than overwrite s
 - Anyone who discovers `/admin` can see the interface but cannot write without a valid token.
   The page is `noindex` and blocked in `robots.txt`, but that is obscurity, not security —
   repository permission is the security boundary.
-- The console page ships a Content-Security-Policy that allows network calls only to this
-  origin and `api.github.com`, so an injected script cannot exfiltrate the token.
+- The console page ships a Content-Security-Policy that allows scripts only from this
+  origin, network calls only to this origin and `api.github.com`, and images from
+  `raw.githubusercontent.com` (media thumbnails). Inline scripts and event handlers are
+  blocked, so an injected handler cannot exfiltrate the token.
+- The console refuses to initialise inside an iframe. GitHub Pages cannot send
+  `frame-ancestors` or `X-Frame-Options`, so for a hard guarantee put Cloudflare Access
+  in front of `/admin` (or any proxy that can inject headers).
 - To publish without the console at all, run the deploy workflow manually
   (**Actions → Deploy to GitHub Pages → Run workflow**) with **strip_admin** ticked; the
   published artifact then omits `/admin`. Normal pushes keep it available.
@@ -139,7 +144,14 @@ to `https://livableproperties.org` with **301 (permanent)**. Do not add A record
 `.ng` if forwarding is on. No code change is needed for `.ng` — the forward happens at
 the edge, before the request reaches GitHub Pages.
 
-### 3. Merge gate
+### 3. Console tokens after the move
+
+Browser storage is scoped per origin, so a token saved under the old URL does not carry
+over. Editors click **Lock** on the old origin before the cutover, then paste the token
+once on `livableproperties.org`. Nothing server-side changes — the token still talks only
+to `api.github.com`.
+
+### 4. Merge gate
 
 Do **not** merge this branch into `main` until both steps above are done and
 `nslookup livableproperties.org` resolves. Merging early swaps the build to the domain
