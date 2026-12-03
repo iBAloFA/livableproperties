@@ -4,8 +4,8 @@ The website and private publishing console for **Livable Properties**, a full-se
 estate firm in Lagos, Nigeria — property sales, leasing, valuation, facility management and
 property management.
 
-- Live: **https://livable.properties** (legacy project URL redirects)
-- Brand domain target: **livable.ng** (see the domain section below)
+- Live: **https://livableproperties.org** (legacy project URL redirects)
+- Short brand domain: **livable.ng** — forwards to the canonical host (see [Domains and DNS](#domains-and-dns))
 - Brand references: [@livableproperty on X](https://x.com/livableproperty), Instagram,
   LinkedIn and the firm's existing web presence.
 
@@ -108,22 +108,42 @@ GitHub Pages.
 2. In the repository: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
    This must be done manually — the workflow cannot enable Pages for this account.
 3. Run the workflow (push or **Actions → Deploy to GitHub Pages → Run workflow**).
-4. Site URL: `https://livable.properties/`.
+4. Site URL: `https://livableproperties.org/`.
 
-## Switching the primary domain to livable.ng
+## Domains and DNS
 
-The site ships on `livable.properties`. To make the shorter `livable.ng` primary instead
-(and 301 the `.properties` domain to it at the DNS host):
+Two names are registered at WhoGoHost: `livableproperties.org` (canonical) and
+`livable.ng` (short local name). The build in this branch already targets the canonical
+origin — `public/CNAME`, `astro.config.mjs`, `src/data/admin.json`, `public/robots.txt`
+and `package.json` all say `livableproperties.org`.
 
-1. Add `public/CNAME` containing `livable.ng`.
-2. In `astro.config.mjs`, set `site: 'https://livable.ng'` (base stays `/`).
-3. In `src/data/admin.json`, set `siteOrigin` to `https://livable.ng`.
-4. Update the `Sitemap:` line in `public/robots.txt`.
-5. In GitHub: **Settings → Pages → Custom domain**, enter `livable.ng`, save, enable
-   **Enforce HTTPS** after the certificate is issued.
-6. At the DNS provider, point the apex domain to GitHub Pages (`185.199.108.153`,
-   `185.199.109.153`, `185.199.110.153`, `185.199.111.153`) and `www` to
-   `ibalofa.github.io` via CNAME.
+### 1. Canonical host — livableproperties.org
+
+At WhoGoHost DNS for `livableproperties.org`:
+
+| Type  | Name | Value |
+| ----- | ---- | ----- |
+| A     | @    | 185.199.108.153 · 185.199.109.153 · 185.199.110.153 · 185.199.111.153 |
+| AAAA  | @    | 2606:50c0:8000::153 · 2606:50c0:8001::153 · 2606:50c0:8002::153 · 2606:50c0:8003::153 |
+| CNAME | www  | `ibalofa.github.io` |
+
+Then in GitHub: **Settings → Pages → Custom domain** → `livableproperties.org` → Save.
+Tick **Enforce HTTPS** once the certificate is issued. The committed `public/CNAME` keeps
+the setting in place on every deploy.
+
+### 2. Short name — livable.ng (301 forward)
+
+WhoGoHost supports domain forwarding from the panel: open the domain's management page,
+choose **Domain Forwarding / Redirect**, and forward `livable.ng` and `www.livable.ng`
+to `https://livableproperties.org` with **301 (permanent)**. Do not add A records for
+`.ng` if forwarding is on. No code change is needed for `.ng` — the forward happens at
+the edge, before the request reaches GitHub Pages.
+
+### 3. Merge gate
+
+Do **not** merge this branch into `main` until both steps above are done and
+`nslookup livableproperties.org` resolves. Merging early swaps the build to the domain
+root while DNS still points nowhere, which takes the site down.
 
 ## Structure
 

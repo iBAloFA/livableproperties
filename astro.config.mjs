@@ -1,9 +1,10 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// Deployed as a GitHub Pages site on the custom domain (livable.properties).
+// Deployed as a GitHub Pages site on the custom domain (livableproperties.org).
+// livable.ng is registered separately and forwards to the canonical host.
 export default defineConfig({
-  site: 'https://livable.properties',
+  site: 'https://livableproperties.org',
   base: '/',
   trailingSlash: 'ignore',
   build: {

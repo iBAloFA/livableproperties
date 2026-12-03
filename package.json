@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Livable Properties — full-service real estate website for Lagos, Nigeria.",
+  "description": "Livable Properties \u2014 full-service real estate website for Lagos, Nigeria.",
   "license": "MIT",
-  "homepage": "https://livable.ng",
+  "homepage": "https://livableproperties.org",
   "repository": {
     "type": "git",
     "url": "https://github.com/iBAloFA/livableproperties.git"

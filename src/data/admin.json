@@ -1,7 +1,7 @@
 {
   "repo": "iBAloFA/livableproperties",
   "branch": "main",
-  "siteOrigin": "https://livable.properties",
+  "siteOrigin": "https://livableproperties.org",
   "uploadsDir": "public/uploads",
   "mediaBase": "/uploads",
   "files": {
